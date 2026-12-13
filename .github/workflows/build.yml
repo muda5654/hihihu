@@ -23,40 +23,14 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install NDK
-        run: sdkmanager --install "ndk;26.1.10909125"
+      - name: Install NDK (SDK на ubuntu-latest уже предустановлен)
+        run: |
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --install "ndk;26.1.10909125"
 
       - name: Export NDK path
         run: echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/26.1.10909125" >> "$GITHUB_ENV"
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Generate Gradle wrapper
-        run: |
-          gradle wrapper --gradle-version 8.5
-          chmod +x gradlew
-
-      - name: Build debug APK
-        run: ./gradlew assembleDebug --stacktrace
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: netguard-apk
-          path: app/build/outputs/apk/debug/*.apk
-
-      - name: Package Magisk module as flashable zip
-        run: |
-          cd magisk_module
-          zip -r ../netguard-magisk-module.zip . -x "*.DS_Store"
-          cd ..
-
-      - name: Upload Magisk module
-        uses: actions/upload-artifact@v4
-        with:
-          name: netguard-magisk-module
-          path: netguard-magisk-module.zip
+        uses: gradle/actions/setup
